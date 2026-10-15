@@ -54,12 +54,16 @@ export default class TermsComponent implements OnInit {
             accept: () => {
                 this.authHttpService.acceptTermsConditions(true).subscribe({
                     next: (_) => {
-                        this.router.navigate([MY_ROUTES.adminPages.user.profile.absolute], { replaceUrl: true });
+                        this.router.navigate([MY_ROUTES.dashboards.absolute], { replaceUrl: true });
                     }
                 });
             },
             key: 'confirmdialog'
         });
+    }
+
+    protected onPdfError(error: unknown): void {
+        console.error('Error al cargar el PDF:', error);
     }
 
     protected readonly environment = environment;

@@ -1,9 +1,10 @@
 import { Routes } from '@angular/router';
+import DashboardsComponent from '@/pages/dashboards/dashboards.component';
 
 export default [
     {
         path: '',
         title: 'SITURIN V3',
-        loadComponent: () => import('@modules/dashboards/dashboards.component')
+        loadComponent:()=> DashboardsComponent
     }
 ] as Routes;
