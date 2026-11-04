@@ -19,11 +19,21 @@ import {
 } from '@models/siturin';
 import { RolesEnum } from '@shared/enums';
 
+export interface EstablecimientoFilters {
+    page: number;
+    provinciaId: number | null;
+    cantonId: number | null;
+    actividadCodigo: string | null;
+    tradeName?: string | null;
+    ruc?: string | null;
+}
+
 @Injectable({
     providedIn: 'root'
 })
 export class CatastrosHttpService {
     API_URL_PUBLIC = `${environment.API_URL_PUBLIC}/catastros`;
+    API_URL = `${environment.API_URL}`;
     API_URL_PRIVATE = `${environment.API_URL_PRIVATE}/catastros`;
     private pagination = new BehaviorSubject<PaginatorModel>(this.coreService.paginator);
     public pagination$ = this.pagination.asObservable();
@@ -220,7 +230,7 @@ export class CatastrosHttpService {
         const url = `${this.API_URL_PRIVATE}/${catastroId}/catastrados-dac/adjunto`;
         const headers = new HttpHeaders().append('origin', 'siturin2');
         this.coreService.showLoad();
-        return this.httpClient.post<ServerResponse>(url, payload).pipe(
+        return this.httpClient.post<ServerResponse>(url, payload,{headers}).pipe(
             map((response) => {
                 this.coreService.hideLoad();
                 return response.data;
@@ -228,27 +238,33 @@ export class CatastrosHttpService {
         );
     }
 
-    obtenerConsultaCatastros(page = 1, busqueda: string, provinciaId: number | null, cantonId: number | null, actividadCodigo: string | null): Observable<ServerResponsePaginator> {
-        const url = `${this.API_URL_PUBLIC}/consulta-catastros`;
+    obtenerConsultaCatastros(payload: EstablecimientoFilters): Observable<ServerResponsePaginator> {
+        const url = `${this.API_URL}/core/shared/search-cadastres/find`;
 
-        let params = new HttpParams().append('page', page).append('busqueda', busqueda);
+        let params = new HttpParams().append('page', payload.page);
 
-        if (provinciaId) {
-            params = params.append('provinciaId', provinciaId);
+        if (payload.provinciaId) {
+            // params = params.append('provincia', provinciaId);
         }
 
-        if (cantonId) {
-            params = params.append('cantonId', cantonId);
+        if (payload.cantonId) {
+            params = params.append('canton', payload.cantonId);
         }
 
-        if (actividadCodigo) {
-            params = params.append('actividadCodigo', actividadCodigo);
+        if (payload.actividadCodigo) {
+            params = params.append('activity', payload.actividadCodigo);
         }
 
-        this.coreService.showLoad();
+        if (payload.ruc) {
+            params = params.append('ruc', payload.ruc);
+        }
+
+        if (payload.tradeName) {
+            params = params.append('tradeName', payload.tradeName);
+        }
+
         return this.httpClient.get<ServerResponsePaginator>(url, { params }).pipe(
             map((response) => {
-                this.coreService.hideLoad();
                 return response;
             })
         );
