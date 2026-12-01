@@ -1,5 +1,4 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { GuideHttpService } from '@/pages/core/roles/external/services';
 import { InactivationCauseInterface } from '@/pages/core/shared/interfaces';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ErrorMessageDirective } from '@utils/directives/error-message.directive';
@@ -16,10 +15,15 @@ import { CustomMessageService } from '@utils/services';
 import {
     InternalInspectionService
 } from '@/pages/core/roles/guide-technician/components/cadastre/services/internal-inspection.service';
+import { Textarea } from 'primeng/textarea';
+import { FileUploadComponent } from '@/pages/core/shared/components/file-upload-ui/file-upload.component';
+import { CatalogueGuideRequirementsCodeEnum } from '@/pages/core/shared/components/regulation-simulator/enum';
+import { Message } from 'primeng/message';
+import { JsonPipe } from '@angular/common';
 
 @Component({
     selector: 'app-inactivation',
-    imports: [ErrorMessageDirective, LabelDirective, ReactiveFormsModule, Button, MultiSelect],
+    imports: [ErrorMessageDirective, LabelDirective, ReactiveFormsModule, Button, MultiSelect, Textarea, FileUploadComponent, Message, JsonPipe],
     templateUrl: './inactivation.component.html'
 })
 export class InactivationComponent implements OnInit {
@@ -31,6 +35,8 @@ export class InactivationComponent implements OnInit {
     processType?: string;
 
     inactivationCauses = new FormControl<InactivationCauseInterface[]>([], Validators.required);
+    observationControl = new FormControl<string>('', Validators.required);
+    fileControl = new FormControl<any>(null, Validators.required);
     private readonly internalInspectionService = inject(InternalInspectionService);
     readonly catalogueService = inject(CatalogueService);
     readonly customMessageService = inject(CustomMessageService);
@@ -49,8 +55,15 @@ export class InactivationComponent implements OnInit {
     }
 
     createInactivation() {
-        if (this.inactivationCauses.invalid) {
+        if (this.inactivationCauses.invalid || this.observationControl.invalid || this.fileControl.invalid) {
             this.inactivationCauses.markAllAsTouched();
+            this.observationControl.markAllAsTouched();
+            this.fileControl.markAllAsTouched();
+
+            this.customMessageService.showModalError({
+                summary:'Complete todos los campos',
+                detail:'Verifique que haya llenado todo lo requerido'
+            })
             return;
         }
 
@@ -81,12 +94,18 @@ export class InactivationComponent implements OnInit {
                     establishmentId: this.establishmentId,
                     cadastreId: this.cadastreId,
                     processType: this.processType,
-                    inactivationCauses
+                    inactivationCauses,
+                    observation: this.observationControl.value
                 };
 
-                console.log(payload)
+                const formData = new FormData();
 
-                this.internalInspectionService.createInactivation(payload).subscribe({
+                formData.append('payload', JSON.stringify(payload));
+                formData.append('file', this.fileControl.value);
+
+                console.log(payload);
+
+                this.internalInspectionService.createInactivation(formData).subscribe({
                     next: (response) => {
                         this.customMessageService.showModalInfo({
                             summary: 'Proceso de inactivación completado de manera exitosa',
@@ -110,5 +129,20 @@ export class InactivationComponent implements OnInit {
         });
     }
 
+    onFileSelect(event: any) {
+        console.log('onselect');
+        console.log(event);
+        this.fileControl.setValue(null);
+        const file = event.files[0];
+        this.fileControl.setValue(file);
+    }
+
+    onFileChange(event: any) {
+        console.log('onchange');
+        this.fileControl.setValue(null);
+        console.log(event);
+    }
+
     protected readonly FontAwesome = FontAwesome;
+    protected readonly CatalogueGuideRequirementsCodeEnum = CatalogueGuideRequirementsCodeEnum;
 }
