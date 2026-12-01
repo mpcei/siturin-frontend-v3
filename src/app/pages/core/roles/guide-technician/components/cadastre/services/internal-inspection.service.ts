@@ -32,7 +32,7 @@ export class InternalInspectionService {
             })
         );
     }
-    createInactivation(payload: any): Observable<any> {
+    createInactivation(payload: FormData): Observable<any> {
         const url = `${this.apiUrl}/process-guides/processes/inactivated`;
 
         return this.httpClient.post<HttpResponseInterface>(url, payload).pipe(

@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { FileUpload } from 'primeng/fileupload';
+import { FileSelectEvent, FileUpload } from 'primeng/fileupload';
 import { PrimeIcons } from 'primeng/api';
 
 @Component({
@@ -20,4 +20,17 @@ export class FileUploadComponent {
     onFileSelect(event: any) {
         this.uploadHandler.emit(event);
     }
+    // onSelect(event: FileSelectEvent) {
+    //     const file = event.files[0];
+    //
+    //     if (file && file.size > 1048576) {
+    //         this.fileUpload.clear();
+    //
+    //         this.validationError.emit(
+    //             'El archivo supera el tamaño máximo permitido de 1 MB.'
+    //         );
+    //
+    //         return;
+    //     }
+    // }
 }
