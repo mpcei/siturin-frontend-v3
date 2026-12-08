@@ -23,6 +23,50 @@
                 [dirty]="inactivationCauses.dirty"></small>
         </div>
 
+        <div class="custom-form-field md:col-span-12">
+            <label
+                appLabel
+                for="observation"
+                [required]="observationControl"
+                label="Observación">
+            </label>
+
+            <textarea
+                pInputTextarea
+                [formControl]="observationControl"
+            ></textarea>
+
+            <small
+                appErrorMessage
+                [errors]="observationControl.errors"
+                [touched]="observationControl.touched"
+                [dirty]="observationControl.dirty"></small>
+        </div>
+
+        <div class="custom-form-field md:col-span-12">
+            <label
+                appLabel
+                for="file"
+                [required]="fileControl"
+                label="Documento de respaldo">
+            </label>
+
+            <app-file-upload
+                (uploadHandler)="onFileSelect($event)"
+            />
+
+            @if (fileControl.value) {
+                <p-message severity="info">
+                    {{ fileControl.value.name }}
+                </p-message>
+            }
+
+            <small
+                appErrorMessage
+                [errors]="fileControl.errors"
+                [touched]="fileControl.touched"
+                [dirty]="fileControl.dirty"></small>
+        </div>
         <div class="custom-form-field md:col-span-6">
             <p-button
                 styleClass="w-full"
@@ -31,7 +75,7 @@
                 [icon]="FontAwesome.ARROW_LEFT_LONG_SOLID"
                 (onClick)="closeModal()"
                 [raised]="true"
-                [text]="true" />
+                [text]="true"></p-button>
         </div>
 
         <div class="custom-form-field md:col-span-6">
@@ -40,7 +84,7 @@
                 label="Inactivar"
                 [icon]="FontAwesome.BAN_SOLID"
                 (onClick)="createInactivation()"
-                [raised]="true" />
+                [raised]="true"></p-button>
         </div>
     </div>
 </form>

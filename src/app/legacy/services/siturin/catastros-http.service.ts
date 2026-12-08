@@ -18,14 +18,17 @@ import {
     ZonalModel
 } from '@models/siturin';
 import { RolesEnum } from '@shared/enums';
+import { HttpResponseInterface } from '@/pages/auth/interfaces';
+import { FileInterface } from '@utils/interfaces';
 
 export interface EstablecimientoFilters {
-    page: number;
+    page?: number;
     provinciaId: number | null;
     cantonId: number | null;
     actividadCodigo: string | null;
     tradeName?: string | null;
     ruc?: string | null;
+    legalName?: string | null;
 }
 
 @Injectable({
@@ -110,7 +113,7 @@ export class CatastrosHttpService {
     obtenerCatastroReportePorGAD(filtro: any = null) {
         const url = `${this.API_URL_PRIVATE}/reportes/gad`;
         const headers = new HttpHeaders().append('origin', 'siturin2');
-        return this.httpClient.patch<ServerResponsePaginator>(url, { filtro},{ headers }).pipe(
+        return this.httpClient.patch<ServerResponsePaginator>(url, { filtro }, { headers }).pipe(
             map((response) => {
                 return response.data;
             })
@@ -126,7 +129,7 @@ export class CatastrosHttpService {
     obtenerCatastroReportePorZonal(filtro: any = null) {
         const url = `${this.API_URL_PRIVATE}/reportes/zonal`;
         const headers = new HttpHeaders().append('origin', 'siturin2');
-        return this.httpClient.patch<ServerResponsePaginator>(url, { filtro}, {headers }).pipe(
+        return this.httpClient.patch<ServerResponsePaginator>(url, { filtro }, { headers }).pipe(
             map((response) => {
                 return response.data;
             })
@@ -230,7 +233,7 @@ export class CatastrosHttpService {
         const url = `${this.API_URL_PRIVATE}/${catastroId}/catastrados-dac/adjunto`;
         const headers = new HttpHeaders().append('origin', 'siturin2');
         this.coreService.showLoad();
-        return this.httpClient.post<ServerResponse>(url, payload,{headers}).pipe(
+        return this.httpClient.post<ServerResponse>(url, payload, { headers }).pipe(
             map((response) => {
                 this.coreService.hideLoad();
                 return response.data;
@@ -244,7 +247,7 @@ export class CatastrosHttpService {
         let params = new HttpParams().append('page', payload.page);
 
         if (payload.provinciaId) {
-            // params = params.append('provincia', provinciaId);
+            params = params.append('province', payload.provinciaId);
         }
 
         if (payload.cantonId) {
@@ -263,11 +266,71 @@ export class CatastrosHttpService {
             params = params.append('tradeName', payload.tradeName);
         }
 
+        if (payload.legalName) {
+            params = params.append('legalName', payload.legalName);
+        }
+
         return this.httpClient.get<ServerResponsePaginator>(url, { params }).pipe(
             map((response) => {
                 return response;
             })
         );
+    }
+
+    findCadastreFile() {
+        const url = `${this.API_URL}/core/shared/search-cadastres/file`;
+
+        return this.httpClient.get<HttpResponseInterface>(url).pipe(
+            map((response) => {
+                return response.data;
+            })
+        );
+    }
+
+
+    downloadCadastreFile(payload: EstablecimientoFilters) {
+        const url = `${this.API_URL}/reports/excel/internals/search-cadastres`;
+
+        let params = new HttpParams().append('page', '1');
+
+        if (payload.provinciaId) {
+            params = params.append('province', payload.provinciaId);
+        }
+
+        if (payload.cantonId) {
+            params = params.append('canton', payload.cantonId);
+        }
+
+        if (payload.actividadCodigo) {
+            params = params.append('activity', payload.actividadCodigo);
+        }
+
+        if (payload.ruc) {
+            params = params.append('ruc', payload.ruc);
+        }
+
+        if (payload.tradeName) {
+            params = params.append('tradeName', payload.tradeName);
+        }
+
+        if (payload.legalName) {
+            params = params.append('legalName', payload.legalName);
+        }
+
+        this.httpClient.get<BlobPart>(url, {params, responseType: 'blob' as 'json' })
+            .subscribe(response => {
+                const filePath = URL.createObjectURL(new Blob([response]));
+
+                const downloadLink = document.createElement('a');
+
+                downloadLink.href = filePath;
+
+                downloadLink.setAttribute('download', 'consulta_catastro.xlsx');
+
+                document.body.appendChild(downloadLink);
+
+                downloadLink.click();
+            });
     }
 
     obtenerConsultaCatastrosQr(numeroRegistro: string): Observable<ServerResponsePaginator> {
