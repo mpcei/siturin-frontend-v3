@@ -120,7 +120,7 @@ export class ChecklistComponent implements OnInit {
                     bloodType: response.establishment.ruc.user.bloodType,
                     phone: response.establishmentContactPerson?.phone,
                     secondaryPhone: response.establishmentContactPerson?.secondaryPhone,
-                    secondaryEmail: response.establishmentContactPerson?.secondaryEmail,
+                    secondaryEmail: response.establishmentContactPerson?.email,
                     province: response.establishmentAddress?.province,
                     canton: response.establishmentAddress?.canton,
                     parish: response.establishmentAddress?.parish,
