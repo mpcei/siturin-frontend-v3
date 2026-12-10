@@ -65,7 +65,7 @@ export class GuideDataComponent implements OnInit {
             bloodType: [{ value: null, disabled: true }],
             phone: [{ value: null, disabled: true }],
             secondaryPhone: [{ value: null, disabled: true }],
-            email: [{ value: null, disabled: true }],
+            secondaryEmail: [{ value: null, disabled: true }],
             legalName: [{ value: null, disabled: true }],
             nationality: [{ value: null, disabled: true }],
             sex: [{ value: null, disabled: true }],
@@ -103,7 +103,7 @@ export class GuideDataComponent implements OnInit {
 
         if (this.phoneField.invalid) errors.push('Número de Teléfono Principal');
 
-        if (this.emailField.invalid) errors.push('Correo Electrónico');
+        if (this.secondaryEmailField.invalid) errors.push('Correo Electrónico');
 
         if (errors.length > 0) {
             this.form.markAllAsTouched();
@@ -151,8 +151,8 @@ export class GuideDataComponent implements OnInit {
         return this.form.controls['secondaryPhone'];
     }
 
-    get emailField(): AbstractControl {
-        return this.form.controls['email'];
+    get secondaryEmailField(): AbstractControl {
+        return this.form.controls['secondaryEmail'];
     }
 
     get provinceField(): AbstractControl {
