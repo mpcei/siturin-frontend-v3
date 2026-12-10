@@ -154,26 +154,26 @@
                 [touched]="bloodTypeField.touched"></small>
         </div>
 
-        <!-- email -->
+        <!-- secondaryEmail -->
         <div class="custom-form-field md:col-span-6">
             <label
                 appLabel
                 for="email"
                 label="Correo electrónico secundario"
-                [required]="emailField">
+                [required]="secondaryEmailField">
             </label>
 
             <input
                 pInputText
                 type="email"
                 id="email"
-                formControlName="email" />
+                formControlName="secondaryEmail" />
 
             <small
                 appErrorMessage
-                [dirty]="emailField.dirty"
-                [errors]="emailField.errors"
-                [touched]="emailField.touched"></small>
+                [dirty]="secondaryEmailField.dirty"
+                [errors]="secondaryEmailField.errors"
+                [touched]="secondaryEmailField.touched"></small>
         </div>
 
         <!-- phone -->
